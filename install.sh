@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Sets up the Atlantis live wallpaper and lock screen on GNOME (Wayland).
 # Usage: ./install.sh [--rerecord]
-#   --rerecord  render a fresh video at this screen's resolution instead of
-#               using the bundled 1080p one
+#   The bundled video is 1920x1080. When the connected monitors need another
+#   size (ultrawide, 4K), a matching video is rendered instead, which takes a
+#   few minutes. --rerecord forces a fresh render even at 1920x1080.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -31,9 +32,10 @@ sudo apt-get install -y git meson ninja-build nodejs npm ffmpeg \
 
 echo "==> Placing the video"
 mkdir -p "$(dirname "$VIDEO")"
-if [[ "${1:-}" == "--rerecord" ]]; then
-    SIZE="$(xrandr 2>/dev/null | awk '/\*/ {print $1; exit}')"
-    "$REPO/scripts/record-atlantis.sh" "$VIDEO" "${SIZE:-1920x1080}"
+NEEDED="$("$REPO/scripts/record-atlantis.sh" --print-size)"
+NEEDED="${NEEDED:-1920x1080}"
+if [[ "${1:-}" == "--rerecord" || "$NEEDED" != "1920x1080" ]]; then
+    "$REPO/scripts/record-atlantis.sh" "$VIDEO" "$NEEDED"
 else
     cp "$REPO/video/atlantis.mp4" "$VIDEO"
 fi
@@ -57,6 +59,8 @@ echo "==> Configuring Hanabi"
 gsettings set io.github.jeffshee.hanabi-extension video-path "$VIDEO"
 gsettings set io.github.jeffshee.hanabi-extension mute true
 gsettings set io.github.jeffshee.hanabi-extension show-on-lock-screen true
+# 2 is Gtk.ContentFit.COVER: fill every monitor, trimming the overflow instead of letterboxing.
+gsettings set io.github.jeffshee.hanabi-extension content-fit 2
 
 echo "==> Enabling extensions"
 gsettings set org.gnome.shell disable-user-extensions false

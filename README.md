@@ -19,9 +19,12 @@ Tested on Ubuntu 26.04 with GNOME Shell 50 on Wayland and an NVIDIA GPU.
 ```bash
 git clone https://github.com/espinosacodes/gnome-ocean-lockscreen.git
 cd gnome-ocean-lockscreen
-./install.sh              # uses the bundled 1080p video
-./install.sh --rerecord   # or renders a fresh video at this screen's resolution
+./install.sh              # picks or renders a video that fits your monitors
+./install.sh --rerecord   # always renders a fresh one
 ```
+
+The bundled video is 1920x1080. If your monitors need another size (ultrawide,
+4K, a mix), `install.sh` renders a matching one, which takes a few minutes.
 
 Then log out and back in. On Wayland, GNOME Shell only picks up new extensions at login.
 
@@ -30,7 +33,7 @@ Then log out and back in. On Wayland, GNOME Shell only picks up new extensions a
 | Path | What it is |
 | --- | --- |
 | `install.sh` | Installs packages, builds Hanabi at a pinned commit, installs and enables everything |
-| `scripts/record-atlantis.sh` | Renders Atlantis on a hidden Xvfb display and builds the seamless loop |
+| `scripts/record-atlantis.sh` | Renders Atlantis on a hidden Xvfb display and builds the seamless loop; `--print-size` shows the size it would pick |
 | `video/atlantis.mp4` | Pre-rendered 1920x1080, 30 fps, 90 second loop |
 | `extensions/no-lock-blur@santiago.local` | Overrides `UnlockDialog._updateBackgroundEffects` to drop the blur |
 | `extensions/lock-stay-on@santiago.local` | Holds a session idle inhibitor for a few minutes after locking on AC |
@@ -43,6 +46,26 @@ Then log out and back in. On Wayland, GNOME Shell only picks up new extensions a
 - Hanabi options: `gnome-extensions prefs hanabi-extension@jeffshee.github.io`.
 
 After editing an installed extension, log out and back in.
+
+## Resolutions and multiple monitors
+
+Hanabi plays one video on every monitor, in "cover" mode (`content-fit 2`), so the video
+has to be at least as wide, in aspect ratio, as the widest monitor. `record-atlantis.sh`
+asks Mutter for the current mode of every monitor and renders at the largest width with
+the widest aspect ratio. With a 3440x1440 ultrawide and a 1920x1080 laptop that is
+3440x1440: the ultrawide shows the whole frame and the laptop loses some ocean at the sides.
+
+To render a specific size, pass it explicitly:
+
+```bash
+scripts/record-atlantis.sh ~/Videos/wallpapers/atlantis.mp4 3840x2160
+```
+
+Rendering is frame-exact rather than real-time. Software OpenGL in Xvfb only reaches about
+15 fps at 4K, and Atlantis moves one step per drawn frame, so the script holds every frame
+on screen for 100 ms, grabs the screen at 20 fps, drops repeated grabs with `mpdecimate`
+and re-times the unique frames to 30 fps. It is slower than real time (about 8 minutes at
+3440x1440) but never stutters at any size.
 
 ## Notes
 
