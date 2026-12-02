@@ -1,0 +1,12 @@
+[Unit]
+Description=Fit the Atlantis live wallpaper to the connected monitors
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/lib/gnome-ocean-lockscreen/watch-monitors.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
