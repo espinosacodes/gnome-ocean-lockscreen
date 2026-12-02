@@ -1,0 +1,7 @@
+{
+  "uuid": "lock-stay-on@santiago.local",
+  "name": "Lock Screen Stay On",
+  "description": "Keeps the display on for a while after locking when on AC power.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"]
+}

@@ -1,0 +1,7 @@
+{
+  "uuid": "no-lock-blur@santiago.local",
+  "name": "No Lock Screen Blur",
+  "description": "Removes the blur from the lock screen background so a live wallpaper stays visible.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"]
+}
